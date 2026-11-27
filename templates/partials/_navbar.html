@@ -10,7 +10,10 @@
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="#">Услуги</a></li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.app_name == 'catalog' %}active{% endif %}" 
+                    href="{% url 'catalog:list' %}">Услуги</a>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}"
                     href="{% url 'core:my_bookings' %}">Мои записи</a>
