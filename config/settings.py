@@ -136,3 +136,7 @@ MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 LOGIN_URL = "users:login"
 LOGIN_REDIRECT_URL = "core:home"
 LOGOUT_REDIRECT_URL = "core:home"
+
+SLOT_STEP_MINUTES = 30
+MIN_LEAD_TIME_MINUTES = 60
+BOOKING_HORIZON_DAYS = 30

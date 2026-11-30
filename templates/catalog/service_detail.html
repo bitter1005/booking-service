@@ -18,7 +18,7 @@
                 <p class="fs-5">{{service.duration_minutes}} мин</p>
                 <p class="mb-1 text-muted">Стоимость</p>
                 <p class="fs-5">{% include "partials/_price.html" with price=service.price %}</p>
-                <a class="btn btn-primary w-100" href="#">Записаться</a>
+                <a class="btn btn-primary w-100" href="{% url 'bookings:slots' service.slug %}">Записаться</a>
             </div>
         </div>
     </div>

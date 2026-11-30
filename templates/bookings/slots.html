@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Запись: {{ service.name }}{% endblock  %}
+
+
+{% block content %}
+<a class="text-decoration-none" href="{% url 'catalog:detail' service.slug %}">&larr; К услуге</a>
+
+<h1 class="h3 mt-3">{{ service.name }}</h1>
+<p class="text-muted">
+    {{ service.duration_minutes }} мин &middot;
+    {% include "partials/_price.html" with price=service.price %}
+</p>
+
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+        <label class="form-label" for="date">Дата</label>
+        <input type="date" class="form-control" id="date" name="date"
+            value="{{ selected_date|date:'Y-m-d' }}" 
+            min="{{ min_date|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Показать</button>
+    </div>
+</form>
+
+<h2 class="h5 mb-3">{{ selected_date|date:"j E Y, l" }}</h2>
+
+{% if error %}
+    <div class="alert alert-warning">{{error}}</div>
+{% elif slots  %}
+    <div class="d-flex flex-wrap gap-2">
+        {% for slot in slots %}
+            <button type="button" class="btn btn-outline-primary" disabled>{{slot|time:"H:i"}}</button>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">На этот день нет свободного времени.</div>
+{% endif %}
+{% endblock %}
