@@ -1,6 +1,8 @@
 from django.conf import settings
+from django.contrib.postgres.constraints import ExclusionConstraint
+from django.contrib.postgres.fields import DateTimeRangeField, RangeBoundary, RangeOperators
 from django.db import models
-from django.db.models import F, Q
+from django.db.models import F, Q, Func
 
 
 class WorkSchedule(models.Model):
@@ -60,6 +62,11 @@ class DayOff(models.Model):
         return f"{self.date:%d.%m.%Y}"
 
 
+class TsTzRange(Func):
+    function = "TSTZRANGE"
+    output_field = DateTimeRangeField()
+
+
 class Booking(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Ожидает подтверждения"
@@ -97,6 +104,13 @@ class Booking(models.Model):
             models.CheckConstraint(
                 condition=Q(end__gt=F("start")),
                 name="booking_end_after_start",
+            ),
+            ExclusionConstraint(
+                name="booking_no_overlap",
+                expressions=[
+                    (TsTzRange("start", "end", RangeBoundary()), RangeOperators.OVERLAPS),
+                ],
+                condition=Q(status__in=["pending", "confirmed"]),
             ),
         ]
 
