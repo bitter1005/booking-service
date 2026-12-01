@@ -2,11 +2,24 @@ from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.utils import timezone
+from django.db import IntegrityError, transaction
 
 from .models import Booking, DayOff, WorkSchedule
 
 
 ACTIVE_STATUSES = (Booking.Status.PENDING, Booking.Status.CONFIRMED)
+
+
+class BookingError(Exception):
+    """Базовая ошибка записи: текст можно показывать клиенту."""
+
+
+class SlotUnavailableError(BookingError):
+    """Время недоступно или уже занято."""
+
+
+class BookingLimitError(BookingError):
+    """У клиента слишком много активных записей."""
 
 
 def _overlaps(a_start, a_end, b_start, b_end):
@@ -61,3 +74,32 @@ def get_free_slots(service, date, now=None):
             slots.append(start)
         start += step
     return slots
+
+
+def create_booking(user, service, start, now=None):
+
+    now = now or timezone.now()
+
+    active_count = Booking.objects.filter(
+        user=user, status__in=ACTIVE_STATUSES, end__gt=now
+    ).count()
+    if active_count >= settings.MAX_ACTIVE_BOOKINGS:
+        raise BookingLimitError(
+            f"Достигнут лимит активных записей: {settings.MAX_ACTIVE_BOOKINGS}."
+        )
+
+    free = get_free_slots(service, timezone.localtime(start).date(), now=now)
+    if start not in free:
+        raise SlotUnavailableError("Это время недоступно. Выберите другой слот.")
+
+    try:
+        with transaction.atomic():
+            return Booking.objects.create(
+                user=user,
+                service=service,
+                start=start,
+                end=start + timedelta(minutes=service.duration_minutes),
+                status=Booking.Status.PENDING,
+            )
+    except IntegrityError as exc:
+        raise SlotUnavailableError("Это время только что заняли. Выберите другой слот.") from exc

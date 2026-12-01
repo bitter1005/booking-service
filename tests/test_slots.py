@@ -2,82 +2,11 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
-from django.contrib.auth import get_user_model
-from django.utils import timezone
 
-from apps.bookings.models import Booking, DayOff, WorkSchedule
+from apps.bookings.models import Booking, DayOff
 from apps.bookings.services import _overlaps, get_free_slots
 from apps.catalog.models import Service
-
-
-MONDAY = dt.date(2026, 12, 7)
-SATURDAY = dt.date(2026, 12, 5)
-
-
-def at(day, hhmm):
-    h, m = map(int, hhmm.split(":"))
-    return timezone.make_aware(dt.datetime.combine(day, dt.time(h, m)))
-
-
-NOW = at(dt.date(2026, 12, 1), "09:00")
-
-
-def hhmm(slots):
-    return [timezone.localtime(s).strftime("%H:%M") for s in slots]
-
-
-BASE_60 = [
-    "10:00",
-    "10:30",
-    "11:00",
-    "11:30",
-    "12:00",
-    "14:00",
-    "14:30",
-    "15:00",
-    "15:30",
-    "16:00",
-    "16:30",
-    "17:00",
-    "17:30",
-    "18:00",
-]
-
-
-@pytest.fixture
-def schedule(db):
-    return WorkSchedule.objects.create(
-        weekday=0,
-        start_time=dt.time(10, 0),
-        end_time=dt.time(19, 0),
-        break_start=dt.time(13, 0),
-        break_end=dt.time(14, 0),
-    )
-
-
-@pytest.fixture
-def service_60(db):
-    return Service.objects.create(
-        name="Консультация 60", slug="c60", duration_minutes=60, price=Decimal("3000")
-    )
-
-
-@pytest.fixture
-def service_90(db):
-    return Service.objects.create(
-        name="Консультация 90", slug="c90", duration_minutes=90, price=Decimal("5000")
-    )
-
-
-@pytest.fixture
-def client_user(db):
-    return get_user_model().objects.create_user("client", "c@example.com", "pass12345")
-
-
-def make_booking(user, service, start, end, status=Booking.Status.CONFIRMED):
-    return Booking.objects.create(
-        user=user, service=service, start=at(MONDAY, start), end=at(MONDAY, end), status=status
-    )
+from tests.helpers import BASE_60, MONDAY, NOW, SATURDAY, at, hhmm, make_booking
 
 
 @pytest.mark.parametrize(

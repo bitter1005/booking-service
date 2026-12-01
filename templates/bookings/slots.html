@@ -30,11 +30,27 @@
 {% if error %}
     <div class="alert alert-warning">{{error}}</div>
 {% elif slots  %}
-    <div class="d-flex flex-wrap gap-2">
+    {% if user.is_authenticated %}
+        <div class="d-flex flex-wrap gap-2">
         {% for slot in slots %}
-            <button type="button" class="btn btn-outline-primary" disabled>{{slot|time:"H:i"}}</button>
+            <form method="post" action="{% url 'bookings:create' service.slug %}">
+                {% csrf_token %}
+                <input type="hidden" name="start" value="{{ slot|date:'c' }}">
+                <button type="submit" class="btn btn-outline-primary">{{slot|time:"H:i"}}</button>
+            </form>
         {% endfor %}
-    </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <a href="{% url 'users:login' %}?next={{ request.get_full_path|urlencode }}">Войдите</a>
+            или <a href="{% url 'users:register' %}">зарегистрируйтесь</a>, чтобы записаться.
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% for slot in slots %}
+                <button type="button" class="btn btn-outline-secondary" disabled>{{ slot|time:"H:i" }}</button>
+            {% endfor %}
+        </div>
+    {% endif %}
 {% else %}
     <div class="alert alert-info">На этот день нет свободного времени.</div>
 {% endif %}
