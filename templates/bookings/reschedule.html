@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Перенос записи{% endblock  %}
+
+{% block content %}
+<a class="text-decoration-none" href="{% url 'bookings:my' %}">&larr; К моим записям</a>
+
+<h1 class="h3 mt-3">Перенос записи</h1>
+<p class="text-muted">
+    {{ service.name }} &middot; {{ service.duration_minutes }} мин.
+    Сейчас: {{ booking.start|date:"j E Y, H:i" }}
+</p>
+
+{% url 'bookings:reschedule' booking.pk as reschedule_url %}
+{% include "partials/_slots_picker.html" with post_url=reschedule_url %}
+{% endblock  %}

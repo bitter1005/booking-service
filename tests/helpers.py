@@ -1,4 +1,5 @@
 import datetime as dt
+from datetime import timedelta
 
 from django.utils import timezone
 
@@ -41,4 +42,11 @@ BASE_60 = [
 def make_booking(user, service, start, end, status=Booking.Status.CONFIRMED):
     return Booking.objects.create(
         user=user, service=service, start=at(MONDAY, start), end=at(MONDAY, end), status=status
+    )
+
+
+def future_booking(user, service, days=3, status=Booking.Status.CONFIRMED):
+    start = (timezone.now() + timedelta(days=days)).replace(second=0, microsecond=0)
+    return Booking.objects.create(
+        user=user, service=service, start=start, end=start + timedelta(hours=1), status=status
     )

@@ -89,7 +89,7 @@ def test_two_clients_one_slot(schedule, service_60, client_user, other_user):
 
     def worker(user):
         try:
-            barrier.wait()  # оба потока стартуют одновременно
+            barrier.wait()
             create_booking(user, service_60, start, now=NOW)
             results.append("ok")
         except SlotUnavailableError:

@@ -22,6 +22,10 @@ class BookingLimitError(BookingError):
     """У клиента слишком много активных записей."""
 
 
+class CancellationNotAllowedError(BookingError):
+    """Запись нельзя отменить или перенести."""
+
+
 def _overlaps(a_start, a_end, b_start, b_end):
     return a_start < b_end and a_end > b_start
 
@@ -103,3 +107,43 @@ def create_booking(user, service, start, now=None):
             )
     except IntegrityError as exc:
         raise SlotUnavailableError("Это время только что заняли. Выберите другой слот.") from exc
+
+
+def can_cancel(booking, now=None):
+    now = now or timezone.now()
+    return booking.status in ACTIVE_STATUSES and booking.start - now >= timedelta(
+        hours=settings.CANCEL_MIN_HOURS
+    )
+
+
+def ensure_can_cancel(booking, now=None):
+    if not can_cancel(booking, now):
+        raise CancellationNotAllowedError(
+            "Запись можно отменить или перенести, пока она активна"
+            f"и не позднее чем за {settings.CANCEL_MIN_HOURS} ч до начала."
+        )
+
+
+def cancel_booking(booking, now=None):
+    now = now or timezone.now()
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().get(pk=booking.pk)
+        ensure_can_cancel(booking, now)
+        booking.status = Booking.Status.CANCELLED
+        booking.save(update_fields=["status"])
+    return booking
+
+
+def reschedule_booking(booking, new_start, now=None):
+    now = now or timezone.now()
+    with transaction.atomic():
+        old = (
+            Booking.objects.select_for_update(of=("self",))
+            .select_related("service")
+            .get(pk=booking.pk)
+        )
+        ensure_can_cancel(old, now)
+        old.status = Booking.Status.CANCELLED
+        old.save(update_fields=["status"])
+
+        return create_booking(old.user, old.service, new_start, now=now)

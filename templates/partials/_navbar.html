@@ -15,8 +15,8 @@
                     href="{% url 'catalog:list' %}">Услуги</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}"
-                    href="{% url 'core:my_bookings' %}">Мои записи</a>
+                    <a class="nav-link {% if request.resolver_match.view_name  == 'bookings:my' %}active{% endif %}"
+                    href="{% url 'bookings:my' %}">Мои записи</a>
                 </li>
             </ul>
 

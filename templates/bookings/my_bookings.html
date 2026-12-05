@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Мои записи{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Мои записи</h1>
+
+<h2 class="h5">Предстоящие</h2>
+{% if upcoming %}
+    <div class="list-group mb-4">
+        {% for booking in upcoming %}
+            {% include "bookings/_booking_row.html" %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        Предстоящих записей нет. <a href="{% url 'catalog:list' %}">Выбрать услугу</a>
+    </div>
+{% endif %}
+
+<h2 class="h5">История</h2>
+{% if history %}
+    <div class="list-group">
+        {% for booking in history %}
+            {% include "bookings/_booking_row.html" %}
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">Пока пусто.</p>
+{% endif %}
+{% endblock  %}

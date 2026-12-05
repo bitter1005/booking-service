@@ -1,0 +1,22 @@
+
+
+
+
+<div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <div class="fw-semibold">{{booking.service.name}}</div>
+        <div class="text-muted">{{ booking.start|date:"j E Y, H:i" }}</div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <samp class="badge text-bg-{% if booking.status == 'pending' %}warning{% elif booking.status == 'confirmed' %}success{% elif booking.status == 'done' %}info{% else %}secondary{% endif %}">
+            {{ booking.get_status_display }}
+        </samp>
+        {% if booking.cancellable %}
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'bookings:reschedule' booking.pk %}">Перенести</a>
+            <form method="post" action="{% url 'bookings:cancel' booking.pk %}" onsubmit="return confirm('Отменить запись?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Отменить</button>
+            </form>
+        {% endif %}
+    </div>
+</div>

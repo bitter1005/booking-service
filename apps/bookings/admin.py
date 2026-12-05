@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 
 from .models import WorkSchedule, DayOff, Booking
 
@@ -21,3 +21,25 @@ class BookingAdmin(admin.ModelAdmin):
     date_hierarchy = "start"
     list_select_related = ("user", "service")
     readonly_fields = ("created_at",)
+    actions = ["confirm_bookings", "cancel_bookings", "complete_bookings"]
+
+    @admin.action(description="Подтвердить выбранные записи")
+    def confirm_bookings(self, request, queryset):
+        updated = queryset.filter(status=Booking.Status.PENDING).update(
+            status=Booking.Status.CONFIRMED
+        )
+        self.message_user(request, f"Подтверждено записей: {updated}.", messages.SUCCESS)
+
+    @admin.action(description="Отменить выбранные записи")
+    def cancel_bookings(self, request, queryset):
+        updated = queryset.filter(
+            status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED]
+        ).update(status=Booking.Status.CANCELLED)
+        self.message_user(request, f"Отменено записей: {updated}.", messages.SUCCESS)
+
+    @admin.action(description="Отметить выполненными")
+    def complete_bookings(self, request, queryset):
+        updated = queryset.filter(status=Booking.Status.CONFIRMED).update(
+            status=Booking.Status.DONE
+        )
+        self.message_user(request, f"Отмечено выполненными: {updated}.", messages.SUCCESS)
