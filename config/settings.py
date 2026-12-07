@@ -144,3 +144,22 @@ BOOKING_HORIZON_DAYS = 30
 MAX_ACTIVE_BOOKINGS = 3
 
 CANCEL_MIN_HOURS = 2
+
+
+CELERY_BROKER_URL = os.environ.get("REDIS_URL", "redis://redis:6379/0")
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
+CELERY_BEAT_SCHEDULE = {
+    "send-reminders": {
+        "task": "apps.bookings.tasks.send_reminders",
+        "schedule": 600.0,
+    },
+    "complete-past-bookings": {
+        "task": "apps.bookings.tasks.complete_past_bookings",
+        "schedule": 900.0,
+    },
+}
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "Консультации <noreply@example.com>"

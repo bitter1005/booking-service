@@ -7,6 +7,8 @@ from django.contrib.auth import get_user_model
 from apps.bookings.models import WorkSchedule
 from apps.catalog.models import Service
 
+from config.celery import app as celery_app
+
 
 @pytest.fixture
 def schedule(db):
@@ -41,3 +43,11 @@ def client_user(db):
 @pytest.fixture
 def other_user(db):
     return get_user_model().objects.create_user("other", "o@example.com", "pass12345")
+
+
+@pytest.fixture(autouse=True)
+def celery_eager():
+    celery_app.conf.task_always_eager = True
+    celery_app.conf.task_eager_propagates = True
+    yield
+    celery_app.conf.task_always_eager = False

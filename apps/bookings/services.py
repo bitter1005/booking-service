@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.db import IntegrityError, transaction
 
 from .models import Booking, DayOff, WorkSchedule
+from .tasks import send_booking_confirmation
 
 
 ACTIVE_STATUSES = (Booking.Status.PENDING, Booking.Status.CONFIRMED)
@@ -98,7 +99,7 @@ def create_booking(user, service, start, now=None):
 
     try:
         with transaction.atomic():
-            return Booking.objects.create(
+            booking = Booking.objects.create(
                 user=user,
                 service=service,
                 start=start,
@@ -107,6 +108,10 @@ def create_booking(user, service, start, now=None):
             )
     except IntegrityError as exc:
         raise SlotUnavailableError("Это время только что заняли. Выберите другой слот.") from exc
+
+    booking_id = booking.pk
+    transaction.on_commit(lambda: send_booking_confirmation.delay(booking_id))
+    return booking
 
 
 def can_cancel(booking, now=None):
