@@ -1,7 +1,6 @@
 from django.urls import path
 
-from .views import ServiceListView, ServiceDetailView
-
+from .views import ServiceDetailView, ServiceListView
 
 app_name = "catalog"
 

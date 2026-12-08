@@ -1,11 +1,11 @@
 from django.urls import path
 
 from .views import (
-    SlotsView,
-    CreateBookingView,
     CancelBookingView,
+    CreateBookingView,
     MyBookingsView,
     RescheduleView,
+    SlotsView,
 )
 
 app_name = "bookings"

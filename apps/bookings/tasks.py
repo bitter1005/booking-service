@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from .models import Booking
 
-
 REMINDERS = (
     ("reminder_24h_sent", 2, 24, "Напоминаем: консультация состоится в ближайшие сутки."),
     ("reminder_2h_sent", 0, 2, "Напоминаем: консультация начнётся менее чем через два часа."),

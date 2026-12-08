@@ -1,6 +1,6 @@
 from django.contrib import admin, messages
 
-from .models import WorkSchedule, DayOff, Booking
+from .models import Booking, DayOff, WorkSchedule
 
 
 @admin.register(WorkSchedule)

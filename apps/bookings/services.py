@@ -1,12 +1,11 @@
 from datetime import datetime, timedelta
 
 from django.conf import settings
-from django.utils import timezone
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from .models import Booking, DayOff, WorkSchedule
 from .tasks import send_booking_confirmation
-
 
 ACTIVE_STATUSES = (Booking.Status.PENDING, Booking.Status.CONFIRMED)
 

@@ -10,11 +10,11 @@ from apps.bookings.models import Booking, DayOff
 from apps.catalog.models import Service
 from tests.helpers import tomorrow_at
 
-
 pytestmark = pytest.mark.django_db
 
 User = get_user_model()
 STRONG = "S3cure-pass-91"
+
 
 def register_data(**overrides):
     data = {
@@ -33,13 +33,15 @@ def test_register_creates_user_and_logs_in(client):
     assert response.context["user"].is_authenticated
     assert [str(m) for m in response.context["messages"]] == ["Аккаунт создан, добро пожаловать!"]
 
+
 def test_register_duplicate_email_case_insensitive(client, client_user):
-    data = register_data(username="second",email="C@EXAMPLE.COM")
+    data = register_data(username="second", email="C@EXAMPLE.COM")
     response = client.post(reverse("users:register"), data)
 
     assert response.status_code == 200
     assert "email" in response.context["form"].errors
     assert not User.objects.filter(username="second").exists()
+
 
 def test_register_weak_password(client):
     data = register_data(password1="12345678", password2="12345678")
@@ -47,6 +49,7 @@ def test_register_weak_password(client):
 
     assert response.context["form"].errors
     assert not User.objects.filter(username="newuser").exists()
+
 
 def test_login_wrong_password(client, client_user):
     response = client.post(reverse("users:login"), {"username": "client", "password": "wrong"})
@@ -65,6 +68,7 @@ def test_login_success_redirects_home(client, client_user):
 def test_authenticated_user_is_redirected_from_login(client, client_user):
     client.force_login(client_user)
     assert client.get(reverse("users:login")).status_code == 302
+
 
 def test_logout_only_post(client, client_user):
     client.force_login(client_user)
@@ -93,8 +97,10 @@ def slots_url(service, day=None):
     url = reverse("bookings:slots", args=[service.slug])
     return f"{url}?date={day:%Y-%m-%d}" if day else url
 
+
 def tomorrow():
     return timezone.localdate() + timedelta(days=1)
+
 
 def test_slots_page_guest_sees_login_prompt(client, week_schedule, service_60):
     content = client.get(slots_url(service_60, tomorrow())).content.decode()
@@ -109,11 +115,13 @@ def test_slots_page_user_sees_slot_forms(client, week_schedule, service_60, clie
 
     assert 'name="start"' in content
 
+
 def test_slots_page_invalid_date_is_not_500(client, week_schedule, service_60):
     response = client.get(slots_url(service_60) + "?date=abc")
 
     assert response.status_code == 200
     assert "Введите корректную дату" in response.content.decode()
+
 
 def test_slots_page_day_off(client, week_schedule, service_60):
     DayOff.objects.create(date=tomorrow(), reason="Отпуск")
@@ -127,7 +135,9 @@ def test_booking_slot_creates_booking(client, week_schedule, service_60, client_
     start = tomorrow_at("10:00")
 
     response = client.post(
-        reverse("bookings:create", args=[service_60.slug]), {"start": start.isoformat()}, follow=True
+        reverse("bookings:create", args=[service_60.slug]),
+        {"start": start.isoformat()},
+        follow=True,
     )
 
     assert response.redirect_chain[-1][0] == reverse("bookings:my")
@@ -151,12 +161,13 @@ def test_booking_taken_slot_shows_error(client, week_schedule, service_60, clien
     client.force_login(client_user)
 
     response = client.post(
-        reverse("bookings:create", args=[service_60.slug]), {"start": start.isoformat()}, follow=True
+        reverse("bookings:create", args=[service_60.slug]),
+        {"start": start.isoformat()},
+        follow=True,
     )
 
     assert Booking.objects.count() == 1
     assert [m.level_tag for m in response.context["messages"]] == ["danger"]
-
 
 
 def test_booking_guest_redirected_to_login(client, week_schedule, service_60):
@@ -194,4 +205,3 @@ def test_full_user_journey(client, week_schedule, service_60):
     response = client.get(reverse("bookings:my"))
     assert response.context["upcoming"] == []
     assert len(response.context["history"]) == 1
-

@@ -6,7 +6,6 @@ from django.contrib.auth import get_user_model
 
 from apps.bookings.models import WorkSchedule
 from apps.catalog.models import Service
-
 from config.celery import app as celery_app
 
 
@@ -61,6 +60,5 @@ def week_schedule(db):
             start_time=dt.time(10, 0),
             end_time=dt.time(19, 0),
             break_start=dt.time(13, 0),
-            break_end=dt.time(14, 0),    
+            break_end=dt.time(14, 0),
         )
-

@@ -1,5 +1,5 @@
-from django.contrib.auth import login
 from django.contrib import messages
+from django.contrib.auth import login
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
