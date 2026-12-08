@@ -50,3 +50,7 @@ def future_booking(user, service, days=3, status=Booking.Status.CONFIRMED):
     return Booking.objects.create(
         user=user, service=service, start=start, end=start + timedelta(hours=1), status=status
     )
+
+
+def tomorrow_at(hhmm_str):
+    return at(timezone.localdate() + dt.timedelta(days=1), hhmm_str)

@@ -51,3 +51,16 @@ def celery_eager():
     celery_app.conf.task_eager_propagates = True
     yield
     celery_app.conf.task_always_eager = False
+
+
+@pytest.fixture
+def week_schedule(db):
+    for weekday in range(7):
+        WorkSchedule.objects.create(
+            weekday=weekday,
+            start_time=dt.time(10, 0),
+            end_time=dt.time(19, 0),
+            break_start=dt.time(13, 0),
+            break_end=dt.time(14, 0),    
+        )
+
