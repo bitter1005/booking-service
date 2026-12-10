@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from django.conf import settings
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.utils import timezone
 
 from .models import Booking, DayOff, WorkSchedule
@@ -105,7 +105,10 @@ def create_booking(user, service, start, now=None):
                 end=start + timedelta(minutes=service.duration_minutes),
                 status=Booking.Status.PENDING,
             )
-    except IntegrityError as exc:
+    except (IntegrityError, OperationalError) as exc:
+        is_deadlock = getattr(exc.__cause__, "sqlstate", None) == "40P01"
+        if isinstance(exc, OperationalError) and not is_deadlock:
+            raise
         raise SlotUnavailableError("Это время только что заняли. Выберите другой слот.") from exc
 
     booking_id = booking.pk
